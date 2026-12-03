@@ -10,7 +10,9 @@ import Footer from "@/components/Footer/footer";
 import EpisodeSeenToggle from "@/components/Episode/episode-seen-toogle";
 import EpisodePill from "@/components/Episode/episode-pill";
 import {EpisodeSeenRow} from "@/components/Episode/episode-seen-row";
-import { encodeSlug, decodeSlug } from "@/lib/utils/slug";
+import { encodeSlug, decodeSlug, animePath } from "@/lib/utils/slug";
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/site";
 
 function Badge({ children }: { children: React.ReactNode }) {
     return (
@@ -21,6 +23,11 @@ function Badge({ children }: { children: React.ReactNode }) {
 }
 
 
+
+export const metadata: Metadata = {
+    title: "Ver episodio",
+    ...NO_INDEX,
+};
 
 export default async function WatchPage({
                                             params,
@@ -85,7 +92,7 @@ export default async function WatchPage({
                             Inicio
                         </Link>
                         <span>/</span>
-                        <Link href={`/anime/${encodeSlug(animeSlug)}`} className="hover:text-foreground">
+                        <Link href={animePath(animeSlug)} className="hover:text-foreground">
                             {episode.title}
                         </Link>
                         <span>/</span>
@@ -155,7 +162,7 @@ export default async function WatchPage({
 
                             <div className="mt-5 flex gap-2 mb-5">
                                 <Link
-                                    href={`/anime/${encodeSlug(animeSlug)}`}
+                                    href={animePath(animeSlug)}
                                     className="flex-1 rounded-2xl border bg-card px-4 py-2 text-center text-sm font-medium hover:bg-accent"
                                 >
                                     Detalles

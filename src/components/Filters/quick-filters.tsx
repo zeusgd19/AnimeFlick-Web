@@ -1,6 +1,7 @@
 // components/QuickFilters.tsx
 import Link from "next/link";
 import { RealAnimeType } from "@/types/anime";
+import { typeByKey } from "@/lib/seo/catalog";
 
 const filters = [
     { type: "ova" as RealAnimeType, label: "OVAs" },
@@ -18,13 +19,13 @@ export default function QuickFilters({ active }: { active?: string }) {
                     !active ? "ring-2 ring-foreground/20" : ""
                 }`}
             >
-                En Emision
+                En emisión
             </Link>
 
             {filters.map((f) => (
                 <Link
                     key={f.type}
-                    href={`/?type=${f.type}`}
+                    href={typeByKey(f.type)?.path ?? `/?type=${f.type}`}
                     className={`rounded-2xl border bg-card px-4 py-2 text-sm font-medium hover:bg-accent ${
                         active === f.type ? "ring-2 ring-foreground/20" : ""
                     }`}

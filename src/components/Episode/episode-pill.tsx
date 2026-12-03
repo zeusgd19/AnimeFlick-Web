@@ -28,6 +28,7 @@ export default function EpisodePill({ ep }: Props) {
                 {/* ▶️ Ver */}
                 <Link
                     href={`/watch/${encodeSlug(ep.slug)}`}
+                    rel="nofollow"
                     className="rounded-xl bg-foreground px-3 py-2 text-xs font-medium text-background hover:opacity-90"
                 >
                     Ver

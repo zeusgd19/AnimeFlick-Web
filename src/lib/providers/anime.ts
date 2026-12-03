@@ -1079,6 +1079,22 @@ function sleep(ms: number) {
     return new Promise((r) => setTimeout(r, ms));
 }
 
+export type LegalStreamingLink = { site: string; url: string; language: string | null };
+
+function dedupeStreaming(links: any): LegalStreamingLink[] {
+    if (!Array.isArray(links)) return [];
+    const seen = new Set<string>();
+    const out: LegalStreamingLink[] = [];
+    for (const l of links) {
+        if (!l || l.type !== "STREAMING" || l.isDisabled || !l.url || !l.site) continue;
+        const key = `${l.site}|${l.language ?? ""}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ site: String(l.site), url: String(l.url), language: l.language ?? null });
+    }
+    return out;
+}
+
 export async function fetchBannerFromAniListByTitle(title: string) {
     const query = `
     query ($search: String) {
@@ -1087,6 +1103,10 @@ export async function fetchBannerFromAniListByTitle(title: string) {
         bannerImage
         coverImage { extraLarge large }
         title { romaji english native }
+        siteUrl
+        averageScore
+        startDate { year }
+        externalLinks { site url type language isDisabled }
       }
     }
   `;
@@ -1112,6 +1132,11 @@ export async function fetchBannerFromAniListByTitle(title: string) {
                     banner: media.bannerImage ?? null,
                     cover: media.coverImage?.extraLarge ?? media.coverImage?.large ?? null,
                     title: media.title?.romaji ?? media.title?.english ?? media.title?.native ?? title,
+                    siteUrl: (media.siteUrl as string | undefined) ?? null,
+                    averageScore: (media.averageScore as number | undefined) ?? null,
+                    year: (media.startDate?.year as number | undefined) ?? null,
+                    // Plataformas legales (Crunchyroll, Netflix, Prime Video…)
+                    streaming: dedupeStreaming(media.externalLinks),
                 };
             }
         } catch (e) { }

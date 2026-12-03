@@ -3,6 +3,8 @@ import Link from "next/link";
 import Header from "@/components/Header/header";
 import Footer from "@/components/Footer/footer";
 import { getCurrentUser } from "@/lib/auth/session"; // si aún no lo tienes, crea este helper como te pasé antes
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/site";
 
 function Badge({ children }: { children: React.ReactNode }) {
     return (
@@ -48,6 +50,11 @@ function ListCard({
         </Link>
     );
 }
+
+export const metadata: Metadata = {
+    title: "Mi perfil",
+    ...NO_INDEX,
+};
 
 export default async function MePage() {
     const user = await getCurrentUser();

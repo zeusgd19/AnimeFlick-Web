@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Header from "@/components/Header/header";
 import Footer from "@/components/Footer/footer";
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/site";
 
 function Badge({ children }: { children: React.ReactNode }) {
     return (
@@ -9,6 +11,11 @@ function Badge({ children }: { children: React.ReactNode }) {
     </span>
     );
 }
+
+export const metadata: Metadata = {
+    title: "Verificar correo",
+    ...NO_INDEX,
+};
 
 export default async function VerifyEmailPage({
                                                   searchParams,

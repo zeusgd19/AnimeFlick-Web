@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header/header";
 import Footer from "@/components/Footer/footer";
 import RegisterForm from "@/components/Auth/register-form";
+import type { Metadata } from "next";
 
 function Field({
                    label,
@@ -38,6 +39,12 @@ function Badge({ children }: { children: React.ReactNode }) {
     </span>
     );
 }
+
+export const metadata: Metadata = {
+    title: "Crear cuenta",
+    description: "Crea tu cuenta gratuita en AnimeFlick y lleva el control de los animes que ves, sigues y terminas.",
+    alternates: { canonical: "/register" },
+};
 
 export default function RegisterPage() {
     return (

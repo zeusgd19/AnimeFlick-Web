@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header/header";
 import Footer from "@/components/Footer/footer";
 import LoginForm from "@/components/Auth/login-form";
+import type { Metadata } from "next";
 
 
 function Badge({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,12 @@ function Badge({ children }: { children: React.ReactNode }) {
     </span>
     );
 }
+
+export const metadata: Metadata = {
+    title: "Iniciar sesión",
+    description: "Inicia sesión en AnimeFlick para guardar tus favoritos y seguir tu progreso de anime.",
+    alternates: { canonical: "/login" },
+};
 
 export default function LoginPage() {
     return (

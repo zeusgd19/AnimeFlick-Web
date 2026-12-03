@@ -34,7 +34,7 @@ export default function UserSettings({ currentEmail, currentUsername }: UserSett
                 if (data.user) {
                     setUser(data.user)
                 }
-                window.location.href = `/${encodeURIComponent(username.trim())}`
+                window.location.href = `/u/${encodeURIComponent(username.trim())}`
             } else {
                 const data = await res.json()
                 alert(data.message || 'Error al actualizar nombre de usuario')

@@ -26,7 +26,8 @@
 	},
 	"vars": {
 		"EXTERNAL_API_BASE": "https://animeflv.ahmedrangel.com",
-		"EXTERNAL_USER_API_BASE": "https://zeusgd19.pythonanywhere.com"
+		"EXTERNAL_USER_API_BASE": "https://zeusgd19.pythonanywhere.com",
+		"SITE_URL": "https://animeflick.es"
 		// BREVO_API_KEY va como secret: wrangler secret put BREVO_API_KEY
 	}
 }

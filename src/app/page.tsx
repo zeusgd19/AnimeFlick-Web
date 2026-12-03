@@ -18,6 +18,8 @@ import { Pagination } from "@/components/Pagination/pagination";
 import AnimeCard from "@/components/AnimeCard/anime-card";
 import Footer from "@/components/Footer/footer";
 import Hero from "@/components/Home/Hero";
+import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo/site";
+import type { Metadata } from "next";
 
 const genres = [
     {key: "accion", label: "Acción"},
@@ -130,6 +132,19 @@ type OnAirResponse = {
     data: AnimeOnAir[];
 };
 
+export async function generateMetadata({
+    searchParams,
+}: {
+    searchParams: Promise<{ type?: string; page?: string }>;
+}): Promise<Metadata> {
+    const sp = await searchParams;
+    // Las variantes ?type= / ?page= son listados duplicados: canonical a la portada y sin indexar.
+    if (sp?.type || sp?.page) {
+        return { alternates: { canonical: "/" }, robots: { index: false, follow: true } };
+    }
+    return { alternates: { canonical: "/" } };
+}
+
 export default async function HomePage({
                                            searchParams,
                                        }: {
@@ -158,8 +173,39 @@ export default async function HomePage({
             }))
             : [];
 
+    const siteUrl = await getSiteUrl();
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": `${siteUrl}/#website`,
+                url: `${siteUrl}/`,
+                name: SITE_NAME,
+                description: SITE_DESCRIPTION,
+                inLanguage: "es",
+                potentialAction: {
+                    "@type": "SearchAction",
+                    target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/search?q={search_term_string}` },
+                    "query-input": "required name=search_term_string",
+                },
+            },
+            {
+                "@type": "Organization",
+                "@id": `${siteUrl}/#organization`,
+                name: SITE_NAME,
+                url: `${siteUrl}/`,
+                logo: `${siteUrl}/logo_a_negro.png`,
+            },
+        ],
+    };
+
     return (
         <div className="min-h-dvh bg-background">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+            />
             <Header />
 
             <main className="mx-auto max-w-6xl px-4 py-6">
@@ -250,7 +296,7 @@ export default async function HomePage({
                         {genres.map((g) => (
                             <Link
                                 key={g.key}
-                                href={`/search?genre=${encodeURIComponent(g.key)}`}
+                                href={`/genero/${encodeURIComponent(g.key)}`}
                                 className="rounded-2xl border bg-card px-4 py-3 text-sm font-medium hover:bg-accent"
                             >
                                 {g.label}

@@ -26,7 +26,9 @@ export default function Hero({ animes }: { animes: AnimeOnAirComplete[] }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={currentAnime?.cover || "/hero.jpg"}
-                    alt={"AnimeFlick"}
+                    alt=""
+                    aria-hidden="true"
+                    fetchPriority="high"
                     className="h-full w-full object-cover blur-[1px] opacity-25"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/30" />

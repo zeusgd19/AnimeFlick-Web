@@ -4,7 +4,7 @@ import Link from "next/link";
 import {FavoriteAnime} from "@/lib/utils/favorite";
 import AddToProgressMenu from "@/components/Me/add-to-progress-menu";
 import {useRouter} from "next/navigation";
-import { encodeSlug } from "@/lib/utils/slug";
+import { encodeSlug, animePath } from "@/lib/utils/slug";
 
 type InputAnime = AnimeOnAirComplete | FilteredAnime | RecentEpisode;
 
@@ -37,7 +37,7 @@ export default function AnimeCard({ anime }: { anime: InputAnime }) {
     const card = toCardAnime(anime);
 
     // Botón principal (lo que ya tenías)
-    const href = card.kind === "recent" ? `/watch/${encodeSlug(card.slug)}` : `/anime/${encodeSlug(card.slug)}`;
+    const href = card.kind === "recent" ? `/watch/${encodeSlug(card.slug)}` : animePath(card.slug);
     const primaryLabel = card.kind === "recent" ? "Ver" : "Detalles";
     const secondaryLabel = card.kind === "recent" ? "Visto" : "+ Lista";
 
@@ -45,8 +45,8 @@ export default function AnimeCard({ anime }: { anime: InputAnime }) {
     // Si quieres SIEMPRE detalles: en "recent" necesitarías animeSlug (si no lo tienes, fallback a /watch)
     const cardHref =
         card.kind === "recent"
-            ? (("animeSlug" in card && (card as any).animeSlug) ? `/anime/${encodeSlug((card as any).animeSlug)}` : href)
-            : `/anime/${encodeSlug(card.slug)}`;
+            ? (("animeSlug" in card && (card as any).animeSlug) ? animePath((card as any).animeSlug) : href)
+            : animePath(card.slug);
 
     function go() {
         router.push(cardHref);
@@ -72,6 +72,10 @@ export default function AnimeCard({ anime }: { anime: InputAnime }) {
                 <img
                     src={card.cover}
                     alt={card.title}
+                    width={230}
+                    height={326}
+                    loading="lazy"
+                    decoding="async"
                     className="block w-full h-auto object-contain bg-black/5 transition duration-300 group-hover:scale-[1.01]"
                     draggable={false}
                 />
@@ -143,7 +147,7 @@ export default function AnimeCard({ anime }: { anime: InputAnime }) {
 export function AnimeFavoriteCard({ anime }: { anime: FavoriteAnime }) {
     const router = useRouter();
 
-    const href = `/anime/${encodeSlug(anime.anime_slug)}`;
+    const href = animePath(anime.anime_slug);
     const primaryLabel = "Detalles";
     const secondaryLabel = "+ Lista";
 
@@ -171,6 +175,10 @@ export function AnimeFavoriteCard({ anime }: { anime: FavoriteAnime }) {
                 <img
                     src={anime.cover}
                     alt={anime.title}
+                    width={230}
+                    height={326}
+                    loading="lazy"
+                    decoding="async"
                     className="block w-full h-auto object-contain bg-black/5 transition duration-300 group-hover:scale-[1.01]"
                     draggable={false}
                 />

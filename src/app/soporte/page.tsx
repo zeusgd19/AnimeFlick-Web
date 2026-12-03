@@ -4,7 +4,8 @@ import TicketForm from "@/components/Soporte/TicketForm";
 import { LifeBuoy, Mail, MessageSquare } from "lucide-react";
 
 export const metadata = {
-    title: "Soporte | AnimeFlick",
+    title: "Soporte",
+    robots: { index: false, follow: false },
     description: "Envía un ticket de soporte o reporte a AnimeFlick.",
 };
 

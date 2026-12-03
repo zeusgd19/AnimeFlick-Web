@@ -1,10 +1,13 @@
-// src/app/[slug]/page.tsx
+// src/app/u/[usuario]/page.tsx
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import Header from "@/components/Header/header";
 import Footer from "@/components/Footer/footer";
 import { getCurrentUser } from "@/lib/auth/session";
 import UserSettings from "@/components/User/UserSettings";
 import ProfileStats from "@/components/Profile/ProfileStats";
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/site";
 
 function Badge({ children }: { children: React.ReactNode }) {
     return (
@@ -29,36 +32,39 @@ function Stat({
     );
 }
 
+export const metadata: Metadata = {
+    title: "Perfil",
+    ...NO_INDEX,
+};
+
 export default async function ProfilePage({
                                               params,
                                           }: {
-    params: Promise<{ slug: string }>;
+    params: Promise<{ usuario: string }>;
 }) {
-    const { slug } = await params;
+    const { usuario } = await params;
+    const slug = decodeURIComponent(usuario);
     const currentUser = await getCurrentUser();
 
-    // Placeholder: assume if slug matches current user, show settings
-    const isOwnProfile = currentUser && (
+    // Solo existe API para el usuario actual: cualquier otro perfil devuelve 404
+    // (evita páginas vacías con 200 que Google trata como contenido basura).
+    const isOwnProfile = !!currentUser && (
         currentUser.display_name === slug ||
         currentUser.email?.split("@")[0] === slug ||
         currentUser.id === slug
     );
+    if (!isOwnProfile || !currentUser) notFound();
 
     // Placeholder data
     const joinedDate = currentUser?.created_at
         ? new Date(currentUser.created_at).toLocaleDateString('es-ES')
-        : "2023-01-01";
+        : "—";
 
     const user = {
         username: currentUser?.display_name || '',
         displayName: currentUser?.display_name || '',
-        email: isOwnProfile ? currentUser.email : "privado",
+        email: currentUser.email,
         joined: joinedDate,
-        stats: {
-            animesWatched: 150,
-            episodesWatched: 2500,
-            favorites: 25,
-        }
     };
 
     return (

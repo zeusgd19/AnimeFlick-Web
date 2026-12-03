@@ -1,6 +1,7 @@
 // src/app/anime/[slug]/page.tsx
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { cache } from "react";
 import Header from "@/components/Header/header";
 import { fetchAnimeBySlug, fetchBannerFromAniListByTitle } from "@/lib/providers/anime";
 import type { AnimeResponse, Episode, RelatedAnime } from "@/types/anime";
@@ -9,7 +10,10 @@ import AddToProgressMenu from "@/components/Me/add-to-progress-menu";
 import AddToFavorite from "@/components/Me/add-to-favorite";
 import FetchWatchedEpisodes from "@/components/Episode/FetchWatchedEpisodes";
 import EpisodeList from "@/components/Episode/EpisodeList";
-import { encodeSlug, decodeSlug } from "@/lib/utils/slug";
+import { encodeSlug, animePath, resolveAnimeParam } from "@/lib/utils/slug";
+import { getSiteUrl } from "@/lib/seo/site";
+import { GENRES } from "@/lib/seo/catalog";
+import type { Metadata } from "next";
 
 function Badge({ children }: { children: React.ReactNode }) {
     return (
@@ -37,7 +41,7 @@ function Stat({
 function RelatedCard({ r }: { r: RelatedAnime }) {
     return (
         <Link
-            href={`/anime/${encodeSlug(r.slug)}`}
+            href={animePath(r.slug)}
             className="group rounded-2xl border bg-card p-4 hover:bg-accent"
         >
             <div className="flex items-start justify-between gap-3">
@@ -51,31 +55,125 @@ function RelatedCard({ r }: { r: RelatedAnime }) {
     );
 }
 
-export default async function AnimeDetailPage({
-                                                  params,
-                                              }: {
-    params: Promise<{ slug: string }>;
-}) {
-    const { slug } = await params;
-    const realSlug = decodeSlug(slug);
+// Deduplica las peticiones entre generateMetadata y la página.
+const getAnime = cache(async (slug: string): Promise<AnimeResponse | null> => fetchAnimeBySlug(slug));
+const getAniList = cache(async (title: string) => fetchBannerFromAniListByTitle(title));
 
-    const animeResponse: AnimeResponse | null = await fetchAnimeBySlug(realSlug);
+const isMovie = (type: unknown) => /pel[ií]cula|movie/i.test(String(type ?? ""));
+
+/** "Acción" → "accion" si existe como /genero/…; si no, null. */
+function genreKey(label: string): string | null {
+    const key = label
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, "-");
+    return GENRES[key] ? key : null;
+}
+
+function metaDescription(title: string, synopsis: string | undefined) {
+    const base = (synopsis ?? "").replace(/\s+/g, " ").trim();
+    const text = base || `Información, episodios y dónde ver ${title}.`;
+    return text.length > 155 ? `${text.slice(0, 152).replace(/\s+\S*$/, "")}…` : text;
+}
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { slug } = await params;
+    const { slug: realSlug, legacy } = resolveAnimeParam(slug);
+    // Para bots Next resuelve los metadatos antes de hacer streaming: así reciben un 308 real.
+    if (legacy) permanentRedirect(animePath(realSlug));
+
+    const res = await getAnime(realSlug);
+    const anime = res?.data;
+    if (!anime) return { title: "Anime no encontrado", robots: { index: false, follow: true } };
+
+    const kind = isMovie(anime.type) ? "película anime" : "anime";
+    const title = `${anime.title} (${kind}): sinopsis, episodios y dónde verlo`;
+    const description = metaDescription(anime.title, anime.synopsis);
+    const path = animePath(realSlug);
+
+    return {
+        title,
+        description,
+        alternates: { canonical: path },
+        openGraph: {
+            type: isMovie(anime.type) ? "video.movie" : "video.tv_show",
+            title: anime.title,
+            description,
+            url: path,
+            images: anime.cover ? [{ url: anime.cover, alt: anime.title }] : undefined,
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: anime.title,
+            description,
+            images: anime.cover ? [anime.cover] : undefined,
+        },
+    };
+}
+
+export default async function AnimeDetailPage({ params }: Props) {
+    const { slug } = await params;
+    const { slug: realSlug, legacy } = resolveAnimeParam(slug);
+    // URLs antiguas en Base64 → URL legible (301)
+    if (legacy) permanentRedirect(animePath(realSlug));
+
+    const animeResponse: AnimeResponse | null = await getAnime(realSlug);
     if (!animeResponse || !animeResponse.data) {
         notFound();
     }
     const anime = animeResponse.data;
 
     // Banner por título real (mejor matching que por slug)
-    const anilist = await fetchBannerFromAniListByTitle(anime.title);
+    const anilist = await getAniList(anime.title);
     const banner = anilist?.banner ?? anilist?.cover ?? anime.cover;
 
     const altTitles = (anime.alternative_titles ?? []).filter(Boolean);
     const genres = (anime.genres ?? []).filter(Boolean);
     const episodes = (anime.episodes ?? []).slice().sort((a, b) => a.number - b.number);
     const related = (anime.related ?? []).filter(Boolean);
+    const streaming = anilist?.streaming ?? [];
+
+    // Datos estructurados: TVSeries / Movie + migas de pan
+    const siteUrl = await getSiteUrl();
+    const pageUrl = `${siteUrl}${animePath(realSlug)}`;
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": isMovie(anime.type) ? "Movie" : "TVSeries",
+                "@id": `${pageUrl}#anime`,
+                name: anime.title,
+                alternateName: altTitles.length ? altTitles : undefined,
+                description: anime.synopsis || undefined,
+                image: anime.cover || undefined,
+                url: pageUrl,
+                genre: genres.length ? genres : undefined,
+                inLanguage: "ja",
+                numberOfEpisodes: !isMovie(anime.type) && episodes.length ? episodes.length : undefined,
+                datePublished: anilist?.year ? String(anilist.year) : undefined,
+                sameAs: anilist?.siteUrl ? [anilist.siteUrl] : undefined,
+            },
+            {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "Inicio", item: `${siteUrl}/` },
+                    { "@type": "ListItem", position: 2, name: "Anime", item: `${siteUrl}/series` },
+                    { "@type": "ListItem", position: 3, name: anime.title, item: pageUrl },
+                ],
+            },
+        ],
+    };
 
     return (
         <div className="min-h-dvh bg-background">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+            />
             <Header />
 
             {/* HERO */}
@@ -165,7 +263,7 @@ export default async function AnimeDetailPage({
                                 <a
                                     href={anime.url}
                                     target="_blank"
-                                    rel="noopener noreferrer"
+                                    rel="nofollow noopener noreferrer"
                                     className="rounded-2xl border bg-card px-4 py-2 text-sm font-medium hover:bg-accent"
                                 >
                                     Abrir fuente ↗
@@ -191,6 +289,7 @@ export default async function AnimeDetailPage({
 
                                 <Link
                                     href={`/watch/${encodeSlug(episodes[0]?.slug ?? realSlug)}`}
+                                    rel="nofollow"
                                     className="rounded-2xl border bg-card px-4 py-2 text-sm font-medium hover:bg-accent"
                                 >
                                     Ver ahora →
@@ -207,7 +306,7 @@ export default async function AnimeDetailPage({
                                     {genres.map((g) => (
                                         <Link
                                             key={g}
-                                            href={`/search?genre=${encodeURIComponent(g)}`}
+                                            href={genreKey(g) ? `/genero/${genreKey(g)}` : `/search?genre=${encodeURIComponent(g)}`}
                                             className="rounded-2xl border bg-card px-3 py-2 text-sm font-medium hover:bg-accent"
                                         >
                                             {g}
@@ -258,6 +357,37 @@ export default async function AnimeDetailPage({
                         </section>
 
                         <section className="rounded-3xl border bg-card p-6 shadow-sm">
+                            <h2 className="text-sm font-semibold">Dónde ver {anime.title} legalmente</h2>
+                            {streaming.length ? (
+                                <>
+                                    <div className="mt-3 grid gap-2">
+                                        {streaming.map((l) => (
+                                            <a
+                                                key={`${l.site}-${l.language ?? ""}`}
+                                                href={l.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex items-center justify-between rounded-2xl border bg-card px-4 py-2 text-sm font-medium hover:bg-accent"
+                                            >
+                                                <span>{l.site}</span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {l.language ? `${l.language} ` : ""}↗
+                                                </span>
+                                            </a>
+                                        ))}
+                                    </div>
+                                    <p className="mt-3 text-xs text-muted-foreground">
+                                        Plataformas oficiales según AniList. La disponibilidad puede variar según tu país.
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="mt-3 text-sm text-muted-foreground">
+                                    No tenemos plataformas oficiales registradas para este título.
+                                </p>
+                            )}
+                        </section>
+
+                        <section className="rounded-3xl border bg-card p-6 shadow-sm">
                             <h3 className="text-sm font-semibold">Acciones</h3>
                             <div className="mt-3 grid gap-2">
                                 <AddToProgressMenu
@@ -272,6 +402,7 @@ export default async function AnimeDetailPage({
                                 />
                                 <Link
                                     href={`/watch/${encodeSlug(episodes[0]?.slug ?? realSlug)}`}
+                                    rel="nofollow"
                                     className="rounded-2xl border bg-card px-4 py-2 text-center text-sm font-medium hover:bg-accent"
                                 >
                                     Empezar desde el 1

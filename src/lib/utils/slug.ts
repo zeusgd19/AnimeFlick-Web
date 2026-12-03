@@ -126,3 +126,26 @@ export function isEpisodeSlugMatch(epSlugA: string, epSlugB: string): boolean {
 
     return isSlugMatch(epSlugA, epSlugB);
 }
+
+// ---------------------------------------------------------
+// Fichas de anime: URL legible (/anime/sousou-no-frieren)
+// ---------------------------------------------------------
+
+const PLAIN_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Ruta pública de la ficha de un anime (slug legible, indexable). */
+export function animePath(slug: string): string {
+    return `/anime/${encodeURIComponent(slug)}`;
+}
+
+/**
+ * Interpreta el parámetro de /anime/[slug].
+ * - Slug legible  → { slug, legacy: false }
+ * - Base64 antiguo → { slug: decodificado, legacy: true } para redirigir a la URL legible.
+ */
+export function resolveAnimeParam(param: string): { slug: string; legacy: boolean } {
+    const raw = decodeURIComponent(param);
+    const decoded = decodeSlug(raw);
+    const isLegacy = decoded !== raw && PLAIN_SLUG.test(decoded) && encodeSlug(decoded) === raw;
+    return isLegacy ? { slug: decoded, legacy: true } : { slug: raw, legacy: false };
+}

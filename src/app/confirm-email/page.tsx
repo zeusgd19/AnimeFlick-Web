@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Correo Confirmado',
+  title: 'Correo confirmado',
+  robots: { index: false, follow: false },
 }
 
 export default function ConfirmEmailPage() {

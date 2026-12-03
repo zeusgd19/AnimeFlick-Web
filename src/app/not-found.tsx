@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header/header";
 import Footer from "@/components/Footer/footer";
+
+export const metadata: Metadata = {
+    title: "Página no encontrada",
+    robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
     return (

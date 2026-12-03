@@ -35,7 +35,7 @@ export default function HeaderClient({ user }: HeaderClientProps) {
             user.id
         )
         : "";
-    const profileHref = user ? `/${profileSlug}` : "";
+    const profileHref = user ? `/u/${profileSlug}` : "";
 
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
@@ -43,7 +43,7 @@ export default function HeaderClient({ user }: HeaderClientProps) {
         <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
                 <Link href="/" className="flex items-center gap-2 font-semibold">
-                    <img src="/logo_a.png" className="inline-flex h-14 w-14 items-center justify-center rounded-xl" />
+                    <img src="/logo_a.png" alt="AnimeFlick" width={56} height={56} className="inline-flex h-14 w-14 items-center justify-center rounded-xl" />
                     <p className="text-xl">AnimeFlick</p>
                 </Link>
 

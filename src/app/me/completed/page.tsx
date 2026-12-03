@@ -8,6 +8,8 @@ import { Pagination } from "@/components/Pagination/pagination";
 import type {ProgressAnimeResponse} from "@/types/anime";
 import {fetchProgress} from "@/lib/providers/user";
 import {getProgressCached} from "@/lib/me/progress";
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic"; // user-specific (cookies) => no cache
 
@@ -42,6 +44,11 @@ function ErrorState({ title, subtitle }: { title: string; subtitle?: string }) {
         </div>
     );
 }
+
+export const metadata: Metadata = {
+    title: "Completados",
+    ...NO_INDEX,
+};
 
 export default async function CompletedPage({
                                                 searchParams,

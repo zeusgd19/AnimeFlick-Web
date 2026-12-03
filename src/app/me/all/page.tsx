@@ -6,6 +6,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { Suspense } from "react";
 import AllGrid from "./_components/all-grid";
 import AllGridSkeleton from "./_components/all-grid-skeleton";
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,11 @@ function parsePage(v: unknown) {
     const n = Number(s);
     return Number.isFinite(n) && n >= 1 ? n : 1;
 }
+
+export const metadata: Metadata = {
+    title: "Mi lista",
+    ...NO_INDEX,
+};
 
 export default async function AllPage({
                                           searchParams,

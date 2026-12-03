@@ -4,6 +4,7 @@ import type { FilteredAnime, FilteredAnimesResponse, RealAnimeType } from "@/typ
 import AnimeCard from "@/components/AnimeCard/anime-card";
 import { Pagination } from "@/components/Pagination/pagination";
 import SearchFilters from "@/components/Search/search-filters";
+import type { Metadata } from "next";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -14,6 +15,44 @@ const allowedStatuses = new Set([1, 2, 3]);
 
 const toArray = (v: string | string[] | undefined): string[] =>
     !v ? [] : Array.isArray(v) ? v : [v];
+
+export async function generateMetadata({
+    searchParams,
+}: {
+    searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+    const sp = (await searchParams) ?? {};
+    const q = typeof sp.q === "string" ? sp.q.trim() : "";
+    const genres = toArray(sp.genre);
+    const onlyOneGenre = !q && genres.length === 1 && !sp.type && !sp.status;
+    const rawPage = Array.isArray(sp.page) ? sp.page[0] : sp.page;
+    const isFirstPage = !rawPage || rawPage === "1";
+
+    if (onlyOneGenre) {
+        // El listado por género vive ahora en /genero/[genero]: canonical hacia allí.
+        return {
+            title: "Buscar anime",
+            alternates: { canonical: `/genero/${encodeURIComponent(genres[0])}` },
+            robots: { index: false, follow: true },
+        };
+    }
+
+    if (q) {
+        // Las páginas de resultados de búsqueda interna no deben indexarse (contenido fino/duplicado).
+        return {
+            title: `Resultados para "${q}"`,
+            robots: { index: false, follow: true },
+        };
+    }
+
+    const hasFilters = !!sp.type || !!sp.status || genres.length > 0;
+    return {
+        title: "Buscar anime",
+        description: "Busca anime por nombre y filtra por tipo, género y estado de emisión en AnimeFlick.",
+        alternates: { canonical: "/search" },
+        robots: hasFilters || !isFirstPage ? { index: false, follow: true } : undefined,
+    };
+}
 
 export default async function SearchPage({
                                              searchParams,

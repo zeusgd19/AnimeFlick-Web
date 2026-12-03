@@ -2,6 +2,8 @@ import Header from "@/components/Header/header";
 import Footer from "@/components/Footer/footer";
 import Link from "next/link";
 import FavoritesClient from "@/components/Me/favorite-client";
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/site";
 
 function Badge({ children }: { children: React.ReactNode }) {
     return (
@@ -10,6 +12,11 @@ function Badge({ children }: { children: React.ReactNode }) {
     </span>
     );
 }
+
+export const metadata: Metadata = {
+    title: "Favoritos",
+    ...NO_INDEX,
+};
 
 export default function FavoritesPage() {
     return (
