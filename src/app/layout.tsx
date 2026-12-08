@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "buscar anime",
       "AnimeFlick",
     ],
-    alternates: { canonical: "/" },
+    // Sin canonical global: cada página indexable define el suyo (si no, todas heredarían "/").
     manifest: "/manifest.json",
     icons: {
       icon: [{ url: "/favicon.ico" }, { url: "/logo_a_negro.png", type: "image/png" }],
@@ -45,7 +45,6 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       siteName: SITE_NAME,
       locale: "es_ES",
-      url: "/",
       title: `${SITE_NAME} – Descubre y sigue tus animes favoritos`,
       description: SITE_DESCRIPTION,
       images: [{ url: "/logo_a.png", alt: SITE_NAME }],
