@@ -159,16 +159,22 @@ async function fallbackAnimesByFilter(arg1: RealAnimeType | AnimeFilterParams, a
         }
         if (arg1.genres && arg1.genres.length > 0) {
             arg1.genres.forEach(g => {
-                url += `&generos[]=${encodeURIComponent(g)}`;
+                url += `&genero[]=${encodeURIComponent(g)}`;
             });
         }
+        // TioAnime solo admite un estado (select simple): status=1 emisión, 2 finalizado, 3 próximamente
         if (arg1.statuses && arg1.statuses.length > 0) {
-            url += `&status[]=${arg1.statuses[0]}`;
+            url += `&status=${arg1.statuses[0]}`;
         }
     }
 
     const html = await fetchHtmlFallback(url, { revalidate: 300 });
     const $ = cheerio.load(html);
+
+    // El listado de TioAnime no indica el tipo; si se filtra por uno solo, lo sabemos.
+    const typeLabels: Record<string, string> = { tv: "Anime", movie: "Película", ova: "OVA", special: "Especial" };
+    const onlyType = isLegacy ? (arg1 as string) : (arg1.types?.length === 1 ? arg1.types[0] : null);
+    const knownType = onlyType ? typeLabels[onlyType] : undefined;
 
     const media: any[] = [];
     $('.animes .anime').each((_, el) => {
@@ -183,7 +189,7 @@ async function fallbackAnimesByFilter(arg1: RealAnimeType | AnimeFilterParams, a
             slug,
             cover: `${appBase}/api/image?url=${encodeURIComponent(TIO_BASE_URL + img)}`,
             rating: "4.0",
-            type: typeBadge === "TV" ? "Anime" : typeBadge
+            type: knownType ?? (typeBadge === "TV" ? "Anime" : typeBadge)
         });
     });
 
@@ -743,10 +749,10 @@ async function av1FallbackAnimesByFilter(arg1: RealAnimeType | AnimeFilterParams
 
     // Map type filter
     const av1TypeMap: Record<string, string> = {
-        "tv": "TV Anime",
-        "movie": "Pelicula",
-        "ova": "OVA",
-        "special": "Especial",
+        "tv": "tv-anime",
+        "movie": "pelicula",
+        "ova": "ova",
+        "special": "especial",
     };
 
     if (isLegacy) {
@@ -754,14 +760,11 @@ async function av1FallbackAnimesByFilter(arg1: RealAnimeType | AnimeFilterParams
             url += `&category=${encodeURIComponent(av1TypeMap[arg1 as string])}`;
         }
     } else {
-        if (arg1.types && arg1.types.length > 0) {
-            const firstType = arg1.types[0];
-            if (av1TypeMap[firstType]) {
-                url += `&category=${encodeURIComponent(av1TypeMap[firstType])}`;
-            }
+        for (const t of arg1.types ?? []) {
+            if (av1TypeMap[t]) url += `&category=${encodeURIComponent(av1TypeMap[t])}`;
         }
-        if (arg1.genres && arg1.genres.length > 0) {
-            url += `&genre=${encodeURIComponent(arg1.genres[0])}`;
+        for (const g of arg1.genres ?? []) {
+            url += `&genre=${encodeURIComponent(g)}`;
         }
         if (arg1.statuses && arg1.statuses.length > 0) {
             const statusMap: Record<number, string> = { 1: "emision", 2: "finalizado", 3: "proximamente" };
@@ -1160,7 +1163,7 @@ export function fetchAnimeBySlug(slug: string) {
 export function fetchAnimesByFilter(type: RealAnimeType, page?: number): Promise<any>;
 export function fetchAnimesByFilter(params: AnimeFilterParams): Promise<any>;
 export function fetchAnimesByFilter(arg1: RealAnimeType | AnimeFilterParams, arg2?: number): Promise<any> {
-    return edgeCached(`filter:${JSON.stringify([arg1, arg2 ?? null])}`, 1800, () =>
+    return edgeCached(`filter-v2:${JSON.stringify([arg1, arg2 ?? null])}`, 1800, () =>
         fetchAnimesByFilterUncached(arg1, arg2)
     );
 }
