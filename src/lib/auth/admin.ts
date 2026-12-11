@@ -43,12 +43,13 @@ export async function proxyAdminGet(path: string): Promise<NextResponse> {
             cache: "no-store",
         });
     } catch {
-        return NextResponse.json({ error: "UPSTREAM_UNREACHABLE" }, { status: 502 });
+        // 500 y no 502/504: Cloudflare sustituye esas respuestas por su página genérica y se pierde el detalle.
+        return NextResponse.json({ error: "UPSTREAM_UNREACHABLE" }, { status: 500 });
     }
 
     const body = await upstream.text();
     const res = new NextResponse(body, {
-        status: upstream.status,
+        status: upstream.status >= 502 && upstream.status <= 504 ? 500 : upstream.status,
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
     copySetCookies(ensured.response, res);
