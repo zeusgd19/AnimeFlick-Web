@@ -3,6 +3,8 @@ import "server-only";
 import { headers } from "next/headers";
 
 export const SITE_NAME = "AnimeFlick";
+/** Otras formas de escribir el nombre (datos estructurados): ayudan a Google a reconocer la marca. */
+export const SITE_ALT_NAMES = ["Anime Flick"];
 export const SITE_DESCRIPTION =
     "AnimeFlick: descubre, busca y sigue tus animes favoritos. Últimos episodios, animes en emisión, géneros y tu progreso en un solo sitio.";
 

@@ -18,7 +18,7 @@ import { Pagination } from "@/components/Pagination/pagination";
 import AnimeCard from "@/components/AnimeCard/anime-card";
 import Footer from "@/components/Footer/footer";
 import Hero from "@/components/Home/Hero";
-import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo/site";
+import { getSiteUrl, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo/site";
 import { typeByKey } from "@/lib/seo/catalog";
 import type { Metadata } from "next";
 
@@ -183,6 +183,7 @@ export default async function HomePage({
                 "@id": `${siteUrl}/#website`,
                 url: `${siteUrl}/`,
                 name: SITE_NAME,
+                alternateName: SITE_ALT_NAMES,
                 description: SITE_DESCRIPTION,
                 inLanguage: "es",
                 potentialAction: {
@@ -195,6 +196,7 @@ export default async function HomePage({
                 "@type": "Organization",
                 "@id": `${siteUrl}/#organization`,
                 name: SITE_NAME,
+                alternateName: SITE_ALT_NAMES,
                 url: `${siteUrl}/`,
                 logo: `${siteUrl}/logo_a_negro.png`,
             },
