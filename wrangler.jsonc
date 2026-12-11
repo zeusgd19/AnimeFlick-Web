@@ -19,6 +19,11 @@
 			"service": "animeflick"
 		}
 	],
+	// Logs y métricas por petición (Workers Observability). Incluido en el plan Paid.
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
 	"images": {
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image

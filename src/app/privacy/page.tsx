@@ -34,6 +34,14 @@ export default function PrivacyPage() {
             </ul>
             <p>La base legal es la ejecución del servicio que solicitas al registrarte (art. 6.1.b RGPD).</p>
 
+            <h2>Acceso de los administradores</h2>
+            <p>
+                Los administradores de AnimeFlick pueden consultar los datos de tu cuenta y tu actividad
+                (registro, último inicio de sesión, episodios marcados, listas, favoritos y comentarios) para
+                entender cómo se usa la web, mejorarla y moderar comentarios. Lo hacemos por interés legítimo
+                (art. 6.1.f RGPD) y no compartimos esa información con terceros.
+            </p>
+
             <h2>Cookies</h2>
             <p>
                 Usamos únicamente cookies técnicas necesarias para mantener la sesión iniciada. No usamos

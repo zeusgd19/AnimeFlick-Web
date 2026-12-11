@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { RealAnimeType } from "@/types/anime";
 import * as cheerio from "cheerio";
+import { edgeCached } from "@/lib/cache/edge-cache";
 
 // ---------------------------------------------------------
 // Helpers
@@ -425,7 +426,7 @@ async function executeWithHedging<T>(
 // MAIN EXPORTS (TioAnime -> AnimeAV1 -> EXTERNAL_API)
 // ---------------------------------------------------------
 
-export async function fetchLatestEpisodesFromExternal() {
+async function fetchLatestEpisodesUncached() {
     const res = await executeWithHedging(
         () => fallbackLatestEpisodes(),
         () => av1FallbackLatestEpisodes(),
@@ -441,7 +442,7 @@ export async function fetchLatestEpisodesFromExternal() {
     }
 }
 
-export async function fetchAnimesOnAir() {
+async function fetchAnimesOnAirUncached() {
     const res = await executeWithHedging(
         () => fallbackAnimesOnAir(),
         () => av1FallbackAnimesOnAir(),
@@ -457,7 +458,7 @@ export async function fetchAnimesOnAir() {
     }
 }
 
-export async function fetchAnimeBySlug(slug: string) {
+async function fetchAnimeBySlugUncached(slug: string) {
     const res = await executeWithHedging(
         () => fallbackAnimeBySlug(slug),
         () => av1FallbackAnimeBySlug(slug),
@@ -482,9 +483,7 @@ export type AnimeFilterParams = {
     statuses?: number[];
 };
 
-export async function fetchAnimesByFilter(type: RealAnimeType, page?: number): Promise<any>;
-export async function fetchAnimesByFilter(params: AnimeFilterParams): Promise<any>;
-export async function fetchAnimesByFilter(arg1: RealAnimeType | AnimeFilterParams, arg2?: number) {
+async function fetchAnimesByFilterUncached(arg1: RealAnimeType | AnimeFilterParams, arg2?: number) {
     const res = await executeWithHedging(
         () => fallbackAnimesByFilter(arg1, arg2),
         () => av1FallbackAnimesByFilter(arg1, arg2),
@@ -519,7 +518,7 @@ export async function fetchAnimesByFilter(arg1: RealAnimeType | AnimeFilterParam
     }
 }
 
-export async function fetchSearchAnime(query: string, page = 1) {
+async function fetchSearchAnimeUncached(query: string, page = 1) {
     const res = await executeWithHedging(
         () => fallbackSearchAnime(query, page),
         () => av1FallbackSearchAnime(query, page),
@@ -1022,7 +1021,7 @@ async function fetchEmbedsFromAnimeAV1(slug: string, number: number) {
     };
 }
 
-export async function fetchServersEpisode(slug: string, number: number) {
+async function fetchServersEpisodeUncached(slug: string, number: number) {
     // 1. Try AnimeAV1 first (temporary primary source)
     try {
         const result = await fetchEmbedsFromAnimeAV1(slug, number);
@@ -1095,7 +1094,7 @@ function dedupeStreaming(links: any): LegalStreamingLink[] {
     return out;
 }
 
-export async function fetchBannerFromAniListByTitle(title: string) {
+async function fetchBannerFromAniListByTitleUncached(title: string) {
     const query = `
     query ($search: String) {
       Media(search: $search, type: ANIME) {
@@ -1144,4 +1143,36 @@ export async function fetchBannerFromAniListByTitle(title: string) {
         if (attempt === 0) await sleep(600);
     }
     return null;
+}
+
+export function fetchLatestEpisodesFromExternal() {
+    return edgeCached("latest-episodes", 300, fetchLatestEpisodesUncached);
+}
+
+export function fetchAnimesOnAir() {
+    return edgeCached("animes-on-air", 900, fetchAnimesOnAirUncached);
+}
+
+export function fetchAnimeBySlug(slug: string) {
+    return edgeCached(`anime:${slug}`, 900, () => fetchAnimeBySlugUncached(slug));
+}
+
+export function fetchAnimesByFilter(type: RealAnimeType, page?: number): Promise<any>;
+export function fetchAnimesByFilter(params: AnimeFilterParams): Promise<any>;
+export function fetchAnimesByFilter(arg1: RealAnimeType | AnimeFilterParams, arg2?: number): Promise<any> {
+    return edgeCached(`filter:${JSON.stringify([arg1, arg2 ?? null])}`, 1800, () =>
+        fetchAnimesByFilterUncached(arg1, arg2)
+    );
+}
+
+export function fetchSearchAnime(query: string, page = 1) {
+    return edgeCached(`search:${query.toLowerCase()}:${page}`, 900, () => fetchSearchAnimeUncached(query, page));
+}
+
+export function fetchServersEpisode(slug: string, number: number) {
+    return edgeCached(`servers:${slug}:${number}`, 600, () => fetchServersEpisodeUncached(slug, number));
+}
+
+export function fetchBannerFromAniListByTitle(title: string) {
+    return edgeCached(`anilist:${title.toLowerCase()}`, 86400, () => fetchBannerFromAniListByTitleUncached(title));
 }
