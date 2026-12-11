@@ -19,7 +19,7 @@ export default function LegalPage() {
                 <li>Titular: [nombre y apellidos o razón social]</li>
                 <li>NIF: [NIF]</li>
                 <li>Domicilio: [dirección]</li>
-                <li>Contacto: a través de la página de <Link href="/soporte">soporte</Link></li>
+                <li>Correo electrónico: <a href="mailto:soporte@animeflick.es">soporte@animeflick.es</a> (también desde la página de <Link href="/soporte">soporte</Link>)</li>
             </ul>
 
             <h2>Objeto</h2>
@@ -42,7 +42,7 @@ export default function LegalPage() {
             </p>
             <p>
                 Si eres titular de derechos y crees que algún contenido accesible desde AnimeFlick vulnera
-                tus derechos, escríbenos desde la página de <Link href="/soporte">soporte</Link> indicando la URL
+                tus derechos, escríbenos a <a href="mailto:soporte@animeflick.es">soporte@animeflick.es</a> indicando la URL
                 concreta y acreditando la titularidad. Retiraremos el contenido en el menor plazo posible.
             </p>
 

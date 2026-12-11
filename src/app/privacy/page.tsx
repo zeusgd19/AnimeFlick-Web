@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <StaticPage title="Política de privacidad" updated="3 de diciembre de 2026">
             <h2>Responsable</h2>
             <p>
-                [Nombre del titular], con contacto a través de la página de <Link href="/soporte">soporte</Link>.
+                [Nombre del titular]. Contacto: <a href="mailto:soporte@animeflick.es">soporte@animeflick.es</a> o la página de <Link href="/soporte">soporte</Link>.
             </p>
 
             <h2>Qué datos recogemos</h2>
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
             <h2>Tus derechos</h2>
             <p>
                 Puedes acceder, rectificar o eliminar tus datos, y oponerte a su tratamiento, escribiendo
-                desde la página de <Link href="/soporte">soporte</Link>. También puedes reclamar ante la Agencia
+                a <a href="mailto:soporte@animeflick.es">soporte@animeflick.es</a>. También puedes reclamar ante la Agencia
                 Española de Protección de Datos (aepd.es).
             </p>
         </StaticPage>

@@ -24,6 +24,16 @@
 		"enabled": true,
 		"head_sampling_rate": 1
 	},
+	// Envío de los tickets de /soporte (Cloudflare Email Service). Solo puede enviar desde
+	// soporte@animeflick.es a la dirección verificada en Email Routing: así es gratis y nadie
+	// puede usarlo para mandar correo a terceros.
+	"send_email": [
+		{
+			"name": "SEND_EMAIL",
+			"destination_address": "dariusgd19@gmail.com",
+			"allowed_sender_addresses": ["soporte@animeflick.es"]
+		}
+	],
 	"images": {
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image
@@ -33,6 +43,5 @@
 		"EXTERNAL_API_BASE": "https://animeflv.ahmedrangel.com",
 		"EXTERNAL_USER_API_BASE": "https://zeusgd19.pythonanywhere.com",
 		"SITE_URL": "https://www.animeflick.es"
-		// BREVO_API_KEY va como secret: wrangler secret put BREVO_API_KEY
 	}
 }
