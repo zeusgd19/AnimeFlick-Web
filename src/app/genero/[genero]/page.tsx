@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CatalogListing from "@/components/Catalog/catalog-listing";
 import { GENRES, TYPES } from "@/lib/seo/catalog";
+import { genreContent } from "@/lib/seo/genre-content";
 
 type Props = {
     params: Promise<{ genero: string }>;
@@ -16,20 +17,25 @@ export function generateStaticParams() {
     return Object.keys(GENRES).map((genero) => ({ genero }));
 }
 
-const intro = (label: string) =>
-    `Los mejores animes de ${label.toLowerCase()}: series, películas y OVAs del género ${label.toLowerCase()} ordenados alfabéticamente. Descúbrelos y añádelos a tu lista en AnimeFlick.`;
+/** Los 12 géneros siguientes en la lista (rotando), para repartir el enlazado interno entre todos. */
+function relatedGenres(genero: string) {
+    const keys = Object.keys(GENRES);
+    const i = keys.indexOf(genero);
+    return Array.from({ length: 12 }, (_, n) => keys[(i + 1 + n) % keys.length]);
+}
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
     const { genero } = await params;
     const label = GENRES[genero];
     if (!label) notFound();
     const page = Math.max(1, Number((await searchParams)?.page ?? 1));
+    const c = genreContent(genero, label);
 
     return {
-        title: page > 1 ? `Anime de ${label} – página ${page}` : `Anime de ${label}`,
-        description: intro(label),
+        title: page > 1 ? `${c.h1} – página ${page}` : `${c.h1}: series y películas`,
+        description: c.lead,
         alternates: { canonical: `/genero/${genero}` },
-        openGraph: { title: `Anime de ${label}`, description: intro(label), url: `/genero/${genero}` },
+        openGraph: { title: c.h1, description: c.lead, url: `/genero/${genero}` },
         robots: page > 1 ? { index: false, follow: true } : undefined,
     };
 }
@@ -40,18 +46,16 @@ export default async function GeneroPage({ params, searchParams }: Props) {
     if (!label) notFound();
     const page = Math.max(1, Number((await searchParams)?.page ?? 1));
 
+    const c = genreContent(genero, label);
     const related = [
-        ...Object.entries(GENRES)
-            .filter(([k]) => k !== genero)
-            .slice(0, 12)
-            .map(([k, l]) => ({ href: `/genero/${k}`, label: l })),
+        ...relatedGenres(genero).map((k) => ({ href: `/genero/${k}`, label: GENRES[k] })),
         ...TYPES.map((t) => ({ href: t.path, label: t.title })),
     ];
 
     return (
         <CatalogListing
-            title={`Anime de ${label}`}
-            description={intro(label)}
+            title={c.h1}
+            description={c.body}
             basePath={`/genero/${genero}`}
             filter={{ genres: [genero] }}
             page={page}

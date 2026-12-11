@@ -8,6 +8,7 @@ import { Pagination } from "@/components/Pagination/pagination";
 import { fetchAnimesByFilter, type AnimeFilterParams } from "@/lib/providers/anime";
 import type { FilteredAnime, FilteredAnimesResponse } from "@/types/anime";
 import { getSiteUrl } from "@/lib/seo/site";
+import { animePath } from "@/lib/utils/slug";
 
 export default async function CatalogListing({
     title,
@@ -40,12 +41,26 @@ export default async function CatalogListing({
             { "@type": "ListItem", position: 2, name: title, item: `${siteUrl}${basePath}` },
         ],
     };
+    // Lista de las fichas de esta página: ayuda a Google a entender el listado y a descubrir las fichas.
+    const listed = media.filter((a: FilteredAnime) => !!a.slug);
+    const itemList = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: title,
+        numberOfItems: listed.length,
+        itemListElement: listed.map((a: FilteredAnime, i: number) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `${siteUrl}${animePath(a.slug)}`,
+            name: a.title,
+        })),
+    };
 
     return (
         <div className="min-h-dvh bg-background">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumb, itemList]).replace(/</g, "\\u003c") }}
             />
             <Header />
 

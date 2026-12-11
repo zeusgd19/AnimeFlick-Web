@@ -45,7 +45,9 @@ export default function Hero({ animes }: { animes: AnimeOnAirComplete[] }) {
                         </span>
                     </div>
 
-                    <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">AnimeFlick</h1>
+                    <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                        AnimeFlick <span className="block text-lg font-medium text-muted-foreground md:text-xl">Tu catálogo de anime en español</span>
+                    </h1>
                     <p className="mt-3 max-w-prose text-sm text-muted-foreground">
                         Descubre lo más visto, sigue tu progreso y guarda tus animes en listas.
                     </p>

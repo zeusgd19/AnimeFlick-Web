@@ -19,6 +19,7 @@ import AnimeCard from "@/components/AnimeCard/anime-card";
 import Footer from "@/components/Footer/footer";
 import Hero from "@/components/Home/Hero";
 import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo/site";
+import { typeByKey } from "@/lib/seo/catalog";
 import type { Metadata } from "next";
 
 const genres = [
@@ -219,7 +220,7 @@ export default async function HomePage({
                 {typeValid ? (
                     <>
                         <section className="mt-10">
-                            <SectionHeader title={type.toUpperCase()} href="/search?sort=trending" />
+                            <SectionHeader title={type.toUpperCase()} href={typeByKey(type)?.path ?? "/series"} />
 
                             {/* Error state */}
                             {!filtered ? (

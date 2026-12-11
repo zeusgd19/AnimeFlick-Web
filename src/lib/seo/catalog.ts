@@ -59,7 +59,7 @@ export const TYPES: CatalogType[] = [
         type: "tv",
         title: "Series de anime",
         description:
-            "Catálogo de series de anime para TV ordenado alfabéticamente: shounen, seinen, romance, fantasía y todos los géneros.",
+            "Catálogo de series de anime para TV, de las más recientes a los clásicos: shounen, seinen, romance, fantasía y todos los géneros, con su ficha y episodios.",
     },
     {
         path: "/peliculas",
